@@ -1,0 +1,18 @@
+{
+  "macro_f1_val": 0.9297,
+  "f1_negatif_val": 0.886,
+  "f1_positif_val": 0.9734,
+  "macro_f1_selalu_positif": 0.4519,
+  "n_train_dipakai": 500000,
+  "n_val": 421793,
+  "train_dist": {
+    "negatif": 87350,
+    "positif": 412650,
+    "% negatif": 17.5
+  },
+  "val_dist": {
+    "negatif": 74006,
+    "positif": 347787,
+    "% negatif": 17.5
+  }
+}
