@@ -46,3 +46,15 @@ model.predict(["Crashes every 10 minutes. Complete waste of money."])  # 0 = neg
 ## Keterbatasan
 
 Hanya bahasa Inggris dan hanya kategori Video Games; ulasan sarkastik atau campuran (puji + keluhan) masih sering salah. Bobot kelas membuat model cenderung ekstra waspada pada kelas negatif (recall 0,96 tetapi precision 0,83): sekitar 15 ribu ulasan positif ditandai negatif. Sebagian ulasan menyebut ratingnya sendiri ("five stars"), yang ikut jadi fitur kuat. Peningkatan berikutnya: fine-tune transformer kecil (mis. DistilBERT) pada subsampel.
+
+## API (backend service)
+
+Model juga tersedia sebagai REST API (FastAPI) dengan endpoint `POST /predict` yang dilindungi header `x-api-key`.
+
+```bash
+python scripts/verify_joblib.py                 # verifikasi inferensi dari .joblib
+export API_KEY="kunci-rahasia-kamu"
+uvicorn app.main:app --host 0.0.0.0 --port 8000  # Swagger di http://localhost:8000/docs
+```
+
+Detail parameter, response, dan koleksi Postman: lihat [`docs/API.md`](docs/API.md).

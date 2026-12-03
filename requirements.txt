@@ -6,3 +6,5 @@ tqdm>=4.66
 huggingface_hub>=0.23
 jupyter
 ipykernel
+fastapi>=0.110
+uvicorn[standard]>=0.29
