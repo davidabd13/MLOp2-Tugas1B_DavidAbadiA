@@ -6,11 +6,11 @@
   "variable": [
     {
       "key": "base_url",
-      "value": "http://localhost:8000"
+      "value": "http://43.173.41.196:8000"
     },
     {
       "key": "api_key",
-      "value": "12345678"
+      "value": "ganti-dengan-api-key"
     }
   ],
   "item": [
