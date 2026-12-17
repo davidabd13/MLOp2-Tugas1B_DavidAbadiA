@@ -1,0 +1,8 @@
+# Library untuk menjalankan API di server (tanpa Jupyter dan paket training).
+# Versi scikit-learn, numpy, dan joblib disamakan dengan saat model dilatih.
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+scikit-learn==1.9.1
+numpy==2.5.5
+joblib==1.6.0
+mlflow-tracing==3.18.1

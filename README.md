@@ -58,3 +58,5 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000  # Swagger di http://localhost:8
 ```
 
 Detail parameter, response, dan koleksi Postman: lihat [`docs/API.md`](docs/API.md).
+
+Setiap request ke API juga bisa dicatat sebagai trace di MLflow; lihat bagian *Tracing MLflow* di [`docs/API.md`](docs/API.md).

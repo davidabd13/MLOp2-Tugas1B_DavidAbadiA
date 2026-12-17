@@ -56,3 +56,24 @@ Tanpa API key. Mengembalikan `{"status":"ok","model_version":"..."}`.
 
 ## Postman
 Import `docs/postman_collection.json`, lalu ubah variable `api_key` dan `base_url`.
+
+## Tracing MLflow (opsional)
+Setiap request ke `/health` dan `/predict` dicatat sebagai *trace* di MLflow jika environment variable `MLFLOW_TRACKING_URI` diset dan paket `mlflow-tracing` terpasang (`pip install -r requirements-api.txt`).
+
+```bash
+MLFLOW_TRACKING_URI=http://127.0.0.1:5000
+MLFLOW_EXPERIMENT_NAME=amazon-videogames-sentiment   # opsional, ini nilai bawaannya
+```
+
+Trace `/predict` berisi dua span:
+
+| Span | Isi |
+|---|---|
+| `POST /predict` | Input `text` dan `title`, output lengkap, tag `model_version` |
+| `model.predict` | Teks gabungan yang dibaca model, `label`, dan `score` |
+
+Lihat di MLflow UI: experiment `amazon-videogames-sentiment`, tab **Traces**.
+
+- Request yang ditolak sebelum masuk endpoint (401 karena API key, 422 karena body tidak valid) tidak menghasilkan trace.
+- Jika server MLflow mati atau belum siap, API tetap berjalan normal tanpa trace dan mencoba menyambung lagi paling cepat setiap 60 detik.
+- Isi ulasan ikut tersimpan di trace.

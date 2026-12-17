@@ -6,7 +6,8 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field, field_validator
 
-from app.inference import SentimentModel
+from app import tracing
+from app.inference import SentimentModel, build_text
 
 
 @asynccontextmanager
@@ -15,7 +16,9 @@ async def lifespan(app: FastAPI):
     if not os.getenv("API_KEY"):
         raise RuntimeError("Environment variable API_KEY belum diset.")
     app.state.model = SentimentModel()  # model dimuat sekali saat start
+    tracing.setup()  # opsional: kirim trace ke MLflow jika MLFLOW_TRACKING_URI diset
     yield
+    tracing.flush()
 
 
 app = FastAPI(
@@ -56,7 +59,11 @@ class PredictResponse(BaseModel):
 @app.get("/health", tags=["util"])
 def health():
     """Cek server hidup (tanpa API key)."""
-    return {"status": "ok", "model_version": app.state.model.version}
+    with tracing.span("GET /health", tags={"endpoint": "/health"}) as s:
+        hasil = {"status": "ok", "model_version": app.state.model.version}
+        if s:
+            s.set_outputs(hasil)
+    return hasil
 
 
 @app.post(
@@ -66,4 +73,15 @@ def health():
     tags=["predict"],
 )
 def predict(req: PredictRequest):
-    return app.state.model.predict(text=req.text, title=req.title)
+    model = app.state.model
+    tags = {"endpoint": "/predict", "model_version": model.version}
+    with tracing.span("POST /predict", req.model_dump(), "CHAIN", tags) as s:
+        # span anak: teks gabungan yang benar-benar dibaca model dan hasilnya
+        with tracing.span("model.predict", {"teks_model": build_text(req.title, req.text)},
+                          "TASK") as m:
+            hasil = model.predict(text=req.text, title=req.title)
+            if m:
+                m.set_outputs({"label": hasil["label"], "score": hasil["score"]})
+        if s:
+            s.set_outputs(hasil)
+    return hasil
